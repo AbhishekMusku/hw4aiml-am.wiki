@@ -20,7 +20,7 @@ I'll be using this space to document weekly Codefest contributions, experiments,
 
 ### Week 1 
 
-- [Challenge 4: Spiking Neuron Array in Verilog](Week-1)
+- [Challenge 4: Spiking Neuron Array in Verilog](Week1)
     - Explored how to design a simple spiking neuron array using Verilog
     - Used LLM suggestions to structure the design flow
     - Reflected on limitations and potential improvements
