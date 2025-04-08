@@ -177,19 +177,6 @@ The diagram below illustrates how the membrane potential of a Leaky Integrate-an
 
 To verify the functionality of the LIF neuron module, I prompted Claude to generate a simple testbench. The testbench fed the neuron a repeated current pulse of magnitude 25 and monitored the `spike` output across clock cycles. The clock and reset behavior were modeled using standard always blocks, and the simulation was run long enough to observe spiking behavior and refractory enforcement.
 
-Here’s a snippet from the core of the testbench (`lif_neuron_tb.sv`):
-
-```systemverilog
-// Inside initial block
-input_current = 0;
-#20 rst_n = 1;
-
-#10 input_current = 25;
-repeat (20) #10 input_current = 25;
-
-#100 $finish;
-```
-
 And a few relevant lines from the simulation output (`Transcript_LIF_Neuron`):
 
 ```
