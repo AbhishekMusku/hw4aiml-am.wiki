@@ -198,3 +198,198 @@ This confirms the following:
 - The `spike` returns to 0 immediately after firing and remains suppressed during the **refractory period**, verifying correct timing logic.
 
 While the testbench confirmed the core behavior (integration, spiking, refractory), it didn’t dump internal signals like `membrane_potential`, and it focused only on one type of stimulus. This was sufficient for basic validation but could be extended in future tests to cover edge cases and visualize membrane dynamics in more detail.
+
+
+---
+
+
+ ## Simple 2-Layer Network
+
+To extend the spiking neuron model into a small network, we used ChatGPT iteratively to build a simple 2-layer SNN architecture where input spikes are weighted and routed into an output layer of LIF neurons. Below, we document the key prompts, the generated responses, and our analysis.
+
+![Simple 2-Layer Network](https://github.com/user-attachments/assets/9fa3fc90-ecb2-47c0-ac68-a4f4f0962d41)
+
+---
+
+### Prompt 1  
+**"Can you create a 2-layer spiking neural network in SystemVerilog using the LIF neuron we built earlier?"**
+
+### Response Summary
+The model generated a `spiking_nn_2layer` module with:
+- Parameterizable `N_INPUT`, `N_OUTPUT`, and `WIDTH`
+- A 2D array of `synapse_weights`
+- Accumulator `output_currents` for the second layer
+- Output layer composed of LIF neurons
+
+### Analysis
+- Correctly captured the architecture as fully connected  
+- Reused the `lif_neuron` module from earlier  
+- Treated input layer as external spike sources, not instantiated neurons
+
+---
+
+### Prompt 2  
+**"Explain how this spiking_nn_2layer module works."**
+
+### Response Summary
+The LLM broke it down step-by-step:
+- Input spikes are received as a `logic [N_INPUT-1:0]` vector
+- For each spiking input neuron, its weight to each output is added to `output_currents`
+- These currents are fed to instantiated `lif_neuron` modules
+- Each neuron spikes based on LIF rules
+
+### Analysis
+- Excellent explanation of conditional addition  
+- Clarified that this implements weighted spike routing  
+- Interpreted spike-based transmission as a binary-gated weight application
+
+---
+
+### Prompt 3  
+**"Is this really a 2-layer network if there are no neurons in the input layer?"**
+
+### Response Summary
+The LLM clarified:
+- Only the output layer contains instantiated neurons
+- The input layer is abstract — just a set of spike sources (e.g., from a testbench or external sensors)
+- For a full 2-layer network, we’d need to instantiate `lif_neuron` modules in the input layer too
+
+### Analysis
+- Provided important architectural clarification  
+- Distinguished between abstract spike sources vs real neurons  
+- Prompt helped correct a possible misunderstanding in design hierarchy
+
+---
+
+### Prompt 4  
+**"Why use temporary variables like output_currents before feeding them to the neurons?"**
+
+### Response Summary
+The LLM listed several reasons:
+- Allows accumulation from multiple inputs per output
+- Cleanly separates spike routing logic from neuron dynamics
+- Avoids overwriting issues or logic entanglement
+
+### Example Snippet
+```systemverilog
+if (input_spikes[i]) begin
+    output_currents[j] += synapse_weights[i][j];
+end
+```
+
+### Analysis
+- Justified a good design decision  
+- Encouraged modular thinking  
+- Helped highlight hardware timing concerns in SNNs
+
+---
+
+### Prompt 5  
+**"Can you modify the design so that I can write to the synapse weights using an external interface? I want to be able to specify the input-output index and the value, kind of like memory-mapped SPI."**
+
+### Response Summary
+The LLM extended the design by:
+- Adding control inputs: `write_en`, `write_data`, `write_row`, `write_col`
+- Writing the given value to the indexed location in the `synapse_weights` array
+- Preserving all previous SNN behavior (spike routing, LIF dynamics)
+
+### Example Snippet
+```systemverilog
+if (write_en) begin
+    synapse_weights[write_row][write_col] <= write_data;
+end
+```
+
+### Analysis
+- Enabled real-time reconfiguration of weights  
+- Mimics a memory-mapped peripheral interface  
+- Makes the design more hardware-realistic (usable for training, learning, or dynamic modulation)  
+- Major usability boost — this version can now be integrated with a microcontroller or learning algorithm
+
+---
+
+### Final Design: `spiking_nn_2layer`
+
+The final SystemVerilog module included:
+- Fully connected weighted spike routing
+- Output layer of LIF neurons
+- Runtime-writeable synapse weights via external control interface
+- Combinational spike accumulation + clean modular separation
+
+---
+
+### Reflections
+
+The LLM was consistently helpful in converting architectural intent into HDL. Prompt chaining was crucial — each stage unlocked new capabilities:
+- From fixed connectivity to parameterized
+- From hardcoded weights to externally writable ones
+- From abstract inputs to neuron-layered discussions
+However, while the LLM produced clean and modular code, it occasionally:
+- It tends to oversimplify terms like “2-layer” unless specified
+- It can produce syntactically correct code that needs validation (e.g., timing, synthesis constraints)
+
+Careful analysis and follow-ups were essential to avoid misinterpretation, especially around hardware structure and biological naming conventions.
+
+### Simulation Analysis
+
+To validate the `spiking_nn_2layer` module, a testbench was used that performs the following:
+
+- **Programs synapse weights** using the external interface.
+- **Applies controlled spike inputs** on different input channels.
+- **Monitors output spike behavior** from the LIF neurons.
+
+---
+
+The simulation demonstrates proper interaction across all major components:
+
+-  **Weight Programming via Interface**  
+  The testbench initializes synaptic weights dynamically:
+  ```
+  W[0][0] = 50
+  W[1][0] = 60
+  W[2][0] = 70
+  ```
+  These weights are written using `write_row`, `write_col`, `write_data`, and `write_en`.
+
+-  **Input Spike Propagation**  
+  Inputs are applied at various times (`input_spikes = 3'b001`, etc.), and their effects are accurately integrated by the output neuron.
+
+-  **Output Spiking Behavior Matches LIF Model**  
+  The neuron does not spike immediately — it requires multiple weighted spikes to accumulate current. The firing happens after expected delays, with the output resetting due to the refractory period.
+
+---
+
+### Representative Transcript Snippet:
+```
+# Time: 200
+input_spikes = 3'b001
+output_spikes = 0
+output_currents[0] = 50
+
+# Time: 220
+input_spikes = 3'b010
+output_spikes = 0
+output_currents[0] = 110
+
+# Time: 240
+input_spikes = 3'b000
+output_spikes = 1
+membrane_potential = 110 -> 0 (fired and reset)
+```
+
+This shows that:
+- Two inputs fire sequentially: one at time 200 and one at 220.
+- Their respective weights (50 and 60) accumulate in `output_currents[0]`.
+- At time 240, the output neuron spikes — evidence of correct thresholding, membrane integration, and reset logic.
+
+---
+
+### Summary
+
+The simulation confirms:
+- **Correct configuration of synapse weights**  
+- **Proper summation of weighted inputs into LIF dynamics**
+- **Expected neuron firing behavior once the threshold is met**
+
+The evidence confirms that the **interface**, **spike propagation**, and **neuron logic** all function coherently. The design is reliable for simple 2-layer SNN modeling and ready for scale-up to more complex topologies or learning rules.
+
