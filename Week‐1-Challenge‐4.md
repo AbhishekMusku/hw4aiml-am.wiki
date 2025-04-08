@@ -530,7 +530,7 @@ Described integration in `spiking_nn_top`:
 
 ---
 
-### ✅ Analysis
+### Analysis
 
 - The **SPI interface correctly programmed** all neuron parameters and weights before stimulus application.
 - **Neuron dynamics are clearly visible**:
@@ -561,3 +561,76 @@ This simulation demonstrates that the full path — from SPI-based configuration
 
 ### Takeaway
 The LLM worked great as a co-designer when given precise, protocol-level prompts. While not always perfect, it significantly accelerated the design process and offered better structure than the original flawed SPI in the reference paper.
+
+---
+
+## ReLU Neuron Hardware Design (vs. LIF)
+
+This secton explores replacing a **Leaky Integrate-and-Fire (LIF)** neuron with a **Rectified Linear Unit (ReLU)** neuron in a synthesizable hardware implementation, along with a comparison of their properties, use cases, and trade-offs.
+
+---
+
+### ReLU Neuron: Hardware Implementation
+
+We designed a simple **synthesizable ReLU neuron** module in SystemVerilog. The ReLU neuron outputs the input value if it is positive; otherwise, it outputs zero. This is commonly expressed as:
+
+```
+output = max(0, input)
+```
+
+### SystemVerilog Module: `relu_neuron.sv`
+
+```systemverilog
+module relu_neuron #(
+    parameter DATA_WIDTH = 16
+)(
+    input  logic                     clk,
+    input  logic                     rst_n,
+    input  logic signed [DATA_WIDTH-1:0] input_val,
+    input  logic                     input_valid,
+    output logic signed [DATA_WIDTH-1:0] output_val,
+    output logic                     output_valid
+);
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            output_val   <= '0;
+            output_valid <= 1'b0;
+        end else if (input_valid) begin
+            output_val   <= (input_val > 0) ? input_val : '0;
+            output_valid <= 1'b1;
+        end else begin
+            output_valid <= 1'b0;
+        end
+    end
+
+endmodule
+```
+
+---
+
+### ReLU as a replacement to LIF in the design
+
+Replacing LIF with ReLU would:
+- Turn the system into a non-spiking feedforward neural network.
+- Require removing/replacing all time-domain logic (accumulators, refractory filters).
+- Eliminate event-driven sparsity, increasing power and data bandwidth.
+- Be easier to implement and highly parallelizable (ideal for FPGAs).
+So the idea is viable if the goal shifts from neuromorphic inference to a more conventional neural net accelerator.
+
+### LIF vs. ReLU: Summary Comparison
+
+This table summarizes the key differences between Leaky Integrate-and-Fire (LIF) and Rectified Linear Unit (ReLU) neurons from both algorithmic and hardware design perspectives.
+
+| Aspect                 | **LIF Neuron**                                    | **ReLU Neuron**                            |
+|------------------------|--------------------------------------------------|--------------------------------------------|
+| **Domain**             | Spiking Neural Networks (SNNs)                   | Artificial Neural Networks (ANNs)          |
+| **Output**             | Binary spike (0 or 1)                            | Real-valued: `max(0, input)`               |
+| **Stateful?**          | Yes — membrane potential with decay              | No — stateless                             |
+| **Time-dependent?**    | Yes — integrates over time                       | No — instantaneous                         |
+| **Power Efficiency**   | High — sparse/event-driven                       | Moderate — dense compute                   |
+| **Hardware Cost**      | Higher — accumulators, decay logic               | Lower — single comparator/MUX              |
+| **Training**           | Unsupervised or surrogate gradients              | Supervised (backpropagation)               |
+| **Biological Realism** | High                                             | Low                                        |
+| **Synthesis Friendly** | Moderate                                         | Very high                                  |
+| **Use Cases**          | Low-power edge AI, neuromorphic research         | CNNs, DNNs, hardware inference accelerators|
