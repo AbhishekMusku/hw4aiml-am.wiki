@@ -64,7 +64,7 @@ Although not strictly necessary under current configuration (`THRESHOLD = 100`, 
 
 ---
 
-###  Bonus Prompt: Underflow Check
+###  Prompt 4: Underflow Check
 
 **Prompt:**  
 *“Can you just check membrane potential + current - leak before updating, and clamp it to threshold if needed?”*
@@ -87,7 +87,7 @@ While **not essential** with `THRESHOLD = 100` and small leak values, it reflect
 
 ---
 
-### Prompt 4: Spike Duration
+### Prompt 5: Spike Duration
 
 **Prompt:**  
 *“Does the code make sure spike is always 0 except when membrane_potential >= THRESHOLD?”*
@@ -102,7 +102,7 @@ This avoids stale values on `spike`, which could otherwise persist and confuse d
 
 ---
 
-### Prompt 5: Final Clean Version (No Clamping)
+### Prompt 6: Final Clean Version (No Clamping)
 
 **Prompt:**  
 *“Give me the final code without clamping logic.”*
