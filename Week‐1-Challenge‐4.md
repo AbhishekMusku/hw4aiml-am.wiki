@@ -634,3 +634,120 @@ This table summarizes the key differences between Leaky Integrate-and-Fire (LIF)
 | **Biological Realism** | High                                             | Low                                        |
 | **Synthesis Friendly** | Moderate                                         | Very high                                  |
 | **Use Cases**          | Low-power edge AI, neuromorphic research         | CNNs, DNNs, hardware inference accelerators|
+
+
+---
+
+## Comparison of Spiking Neuron Array Components  
+**Between ChatGPT (Paper) Versions and User Versions**
+
+This section provides a detailed comparison of four major modules from the "Designing Silicon Brains using LLM" paper with revised versions implemented in this challenge. The analysis evaluates **functionality**, **synthesis-friendliness**, **correctness**, and **improvements**.
+
+---
+
+### 1. LIF Neuron
+
+### Functionality
+- **ChatGPT**: Basic LIF neuron with programmable threshold, leak, and refractory period. Resets spike within a single clocked block.
+- **User**: Uses FSM-like design, clean state separation, more accurate modeling of refractory behavior.
+
+### Synthesis-Friendliness
+- **ChatGPT**: Syntactically correct but lacks clarity in handling unsigned math.
+- **User**: Clear `logic` typing and modular design suited for synthesis.
+
+### Correctness
+- **ChatGPT**: Logic errors around pulse resetting and wraparound risks.
+- **User**: Correct and verifiable neuron behavior.
+
+
+---
+
+### 2. Neuron Network
+
+### Functionality
+- **ChatGPT**: Fully connected 2-layer network using flattened arrays.
+- **User**: Parametric, modular SystemVerilog implementation with scoped generates.
+
+### Synthesis-Friendliness
+- **ChatGPT**: Misuses 2D ports, uses `initial` blocks.
+- **User**: Clean and reusable code, no `initial` blocks, synthesizable logic.
+
+### Correctness
+- **ChatGPT**: Error-prone indexing and bad 2D-to-1D mapping.
+- **User**: Clear spike-weight accumulation and correct modular behavior.
+
+### Improvements to ChatGPT
+- Flatten 2D arrays properly
+- Use generate blocks
+- Avoid `initial` blocks
+- Refactor for clarity
+
+---
+
+### 3. SPI Interface
+
+### Functionality
+- **ChatGPT**: SPI slave with FSM and shift register, but ignores `sclk`.
+- **User**: Fully SPI-compliant slave module using `sclk`, `cs`, and correct bit sampling.
+
+### Synthesis-Friendliness
+- **ChatGPT**: Uses `typedef enum` in `.v` file, multiply driven nets.
+- **User**: Uses clean state management, edge detection, and `valid/rw` control.
+
+### Correctness
+- **ChatGPT**: Timing issues and protocol violations.
+- **User**: Meets timing and protocol needs.
+
+### Improvements to ChatGPT
+- Use `sclk` for SPI FSM
+- Remove SystemVerilog constructs from `.v`
+- Fix write_enable driving
+- Add handshake control
+
+---
+
+### 4. Top Module
+
+### Functionality
+- **ChatGPT**: Instantiates modules but lacks decoding and state control.
+- **User**: Adds address decoding, configuration gating, and FSM for inference.
+
+### Synthesis-Friendliness
+- **ChatGPT**: Flat structure, global signal issues.
+- **User**: Modular, FSM-driven, and memory-mapped.
+
+### Correctness
+- **ChatGPT**: No isolation between config and inference.
+- **User**: Safe config loading, scalable design.
+
+### Improvements to ChatGPT
+- Add address decoding
+- Gate config with FSM
+- Separate config/infer phases
+
+---
+
+### Summary Table
+
+| Component      | User Version Strengths | ChatGPT Fix Suggestions |
+|----------------|------------------------|--------------------------|
+| **LIF Neuron** | Structured FSM, proper refractory logic | Fix unsigned math, logic typing |
+| **Network**    | Parametric and modular | Flatten ports, avoid `initial` |
+| **SPI**        | True SPI, correct FSM and bit timing | Use `sclk`, fix FSM style |
+| **Top**        | Address decoding, gated config logic | Add FSM, phase separation |
+
+---
+
+
+## LLM Acknowledgment and Code Access
+
+This work was developed with the assistance of large language models (LLMs), specifically **ChatGPT** and **Claude**, which were used for iterative prompt-based hardware design. These models helped generate baseline code, guided debugging, and enabled improvements through conversational refinement.
+
+All code related to the **Spiking Neural Network**, including:
+- SystemVerilog modules
+- ChatGPT and Claude prompt transcripts
+- Simulation outputs and testbenches
+
+…can be found on the GitHub repository under the **Week 1** directory.
+
+
