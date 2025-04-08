@@ -190,20 +190,24 @@ repeat (20) #10 input_current = 25;
 #100 $finish;
 ```
 
-And a few relevant lines from the simulation output (`Transcript_Network`):
+And a few relevant lines from the simulation output (`Transcript_LIF_Neuron`):
 
 ```
-Cycle 5: input_current = 25, spike = 0
-Cycle 6: input_current = 25, spike = 0
-Cycle 7: input_current = 25, spike = 1
-Cycle 8: input_current = 25, spike = 0
-Cycle 9: input_current = 25, spike = 0
+# Test Case 2: Threshold crossing - Testing spike generation
+# Time=              185000, Current= 30, Membrane=  0, Spike=0, Refractory=1, RefCounter= 8
+# Time=              195000, Current= 30, Membrane=  0, Spike=0, Refractory=1, RefCounter= 9
+# Time=              205000, Current= 30, Membrane=  0, Spike=0, Refractory=0, RefCounter= 0
+# Time=              215000, Current= 30, Membrane= 30, Spike=0, Refractory=0, RefCounter= 0
+# Time=              225000, Current= 30, Membrane= 58, Spike=0, Refractory=0, RefCounter= 0
+# Time=              235000, Current= 30, Membrane= 86, Spike=0, Refractory=0, RefCounter= 0
+# Time=              245000, Current= 30, Membrane=114, Spike=0, Refractory=0, RefCounter= 0
+# Time=              255000, Current= 30, Membrane=  0, Spike=1, Refractory=1, RefCounter= 0
 ...
 ```
 
 This confirms the following:
 - The neuron correctly accumulates membrane potential over time due to the continuous `input_current`.
-- A spike is triggered once the threshold is reached (`THRESHOLD = 100`), visible at **Cycle 7**.
+- A spike is triggered once the threshold is reached (`THRESHOLD = 100`), visible at **Time = 255000**.
 - The `spike` returns to 0 immediately after firing and remains suppressed during the **refractory period**, verifying correct timing logic.
 
 While the testbench confirmed the core behavior (integration, spiking, refractory), it didn’t dump internal signals like `membrane_potential`, and it focused only on one type of stimulus. This was sufficient for basic validation but could be extended in future tests to cover edge cases and visualize membrane dynamics in more detail.
