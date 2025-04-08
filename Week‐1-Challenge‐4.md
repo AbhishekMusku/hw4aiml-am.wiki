@@ -7,19 +7,24 @@ Inspired by the paper *“Designing Silicon Brains Using LLMs”*, this challeng
 
 ---
 
-## Prompt 1: Kickstarting the Design
 
-** Prompt:**  
+## LIF Neuron Design via LLM Prompts
+
+The following section documents the design and verification of a **Leaky Integrate-and-Fire (LIF) neuron** using LLM-assisted prompts. Additional components such as ReLU and synapse modules will be added in subsequent sections of this page.
+
+### Prompt 1: Kickstarting the Design
+
+**Prompt:**  
 *“Can you write a Verilog module for a spiking leaky integrate and fire neuron? Please include a multibit current input and a refractory period.”*
 
-** LLM Response:**
+**LLM Response:**
 ```systemverilog
 // Initial version with basic LIF neuron behavior
 // (multi-bit input, leak, refractory, threshold)
 ...
 ```
 
-** Analysis:**  
+**Analysis:**  
 The LLM created a complete, synthesizable neuron with parameterization and correct behavior:
 - Integration and leakage
 - Refractory period with a countdown counter
@@ -29,42 +34,42 @@ At this stage, **neither overflow nor underflow** were explicitly handled.
 
 ---
 
-## Prompt 2: Verilog Compatibility
+### Prompt 2: Verilog Compatibility
 
-** Prompt:**  
+**Prompt:**  
 *“Does Verilog support logic type?”*
 
-** Response Summary:**  
+**Response Summary:**  
 - `logic` is SystemVerilog, not Verilog-2001.
 - Use `reg`/`wire` for older tools.
 - Fine to use `logic` in SystemVerilog-based flow.
 
-** Analysis:**  
+**Analysis:**  
 Since our flow supports SystemVerilog, the original usage is acceptable.
 
 ---
 
-## Prompt 3: Overflow Handling
+### Prompt 3: Overflow Handling
 
-** Prompt:**  
+**Prompt:**  
 *“Does the code take care of overflow of membrane_potential?”*
 
-** Response Summary:**  
+**Response Summary:**  
 - Overflow could occur with values > 255 (8-bit).
 - Suggested clamping or widening intermediates.
 - Offered a clamped update logic to prevent wraparound.
 
-** Analysis:**  
+**Analysis:**  
 Although not strictly necessary under current configuration (`THRESHOLD = 100`, `WIDTH = 8`), it was good insight for future-proofing.
 
 ---
 
-##  Bonus Prompt: Underflow Check
+###  Bonus Prompt: Underflow Check
 
-** Prompt:**  
+**Prompt:**  
 *“Can you just check membrane potential + current - leak before updating, and clamp it to threshold if needed?”*
 
-** Observation:**  
+**Observation:**  
 This led to a conversation about both overflow **and underflow**. The LLM pointed out that subtractive leakage could cause **underflow** when `membrane_potential < LEAK`, which results in unexpected values due to unsigned wraparound.
 
 To fix this, the LLM updated the logic to:
@@ -76,33 +81,33 @@ else
     membrane_potential <= input_current;
 ```
 
-** Analysis:**  
+**Analysis:**  
 This was not included in the original response — only after prompting. It ensures that when the leak would exceed the current membrane value, we avoid a negative wraparound.  
 While **not essential** with `THRESHOLD = 100` and small leak values, it reflects better defensive design.
 
 ---
 
-## Prompt 4: Spike Duration
+### Prompt 4: Spike Duration
 
-** Prompt:**  
+**Prompt:**  
 *“Does the code make sure spike is always 0 except when membrane_potential >= THRESHOLD?”*
 
-** Response Summary:**
+**Response Summary:**
 - Spike is reset at the start of every clock cycle.
 - Only raised to `1` for the spike event.
 - Guaranteed to be 1-cycle wide.
 
-** Analysis:**  
+**Analysis:**  
 This avoids stale values on `spike`, which could otherwise persist and confuse downstream logic.
 
 ---
 
-## Prompt 5: Final Clean Version (No Clamping)
+### Prompt 5: Final Clean Version (No Clamping)
 
-** Prompt:**  
+**Prompt:**  
 *“Give me the final code without clamping logic.”*
 
-** Final Response:**
+**Final Response:**
 ```systemverilog
 module lif_neuron #(
     parameter int WIDTH       = 8,
@@ -154,25 +159,21 @@ module lif_neuron #(
 endmodule
 ```
 
-** Analysis:**  
+**Analysis:**  
 This is the final version used — it integrates the underflow fix, drops optional overflow clamp, and has lean logic suitable for synthesis and extension.
 
 ---
 
-
----
-
-## 🧭 Visualization: LIF Neuron Behavior Over Time
+### Visualization: LIF Neuron Behavior Over Time
 
 The diagram below illustrates how the membrane potential of a Leaky Integrate-and-Fire (LIF) neuron evolves with time. It highlights:
 - Integration of input current
 - Spiking event when the threshold is crossed
 - Reset and entry into the refractory period
 
-![LIF Neuron Behavior](https://github.com/user-attachments/assets/c5c987ca-3864-4685-91da-634cc00b0c8a)
+![LIF Neuron Behavior](https://github.com/user-attachments/assets/712a2715-8845-4297-834f-d2b1c0228998)
 
-
-##  Simulation and Testing
+###  Simulation and Testing
 
 To verify the functionality of the LIF neuron module, I prompted Claude to generate a simple testbench. The testbench fed the neuron a repeated current pulse of magnitude 25 and monitored the `spike` output across clock cycles. The clock and reset behavior were modeled using standard always blocks, and the simulation was run long enough to observe spiking behavior and refractory enforcement.
 
