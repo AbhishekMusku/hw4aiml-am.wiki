@@ -393,3 +393,171 @@ The simulation confirms:
 
 The evidence confirms that the **interface**, **spike propagation**, and **neuron logic** all function coherently. The design is reliable for simple 2-layer SNN modeling and ready for scale-up to more complex topologies or learning rules.
 
+---
+
+## SPI & TOP Module (LLM-Aided Design)
+
+This section documents the iterative design of the SPI interface and TOP Module, based entirely on actual prompts and responses exchanged with the LLM. Unlike the flawed version in the reference paper, this design emphasizes synthesizability, correct protocol behavior (SPI Mode 0), and proper integration with a 2-layer spiking neuron array.
+
+
+---
+
+### Prompt 1
+**User**:  
+> Now I need you to design an SPI interface to communicate with the network module above. Please don’t copy the SPI module from paper directly; it has both design, logical and syntax errors. Use it only as a reference.
+
+**LLM Response (Summary)**:  
+The assistant generated a `spi_interface` module with:
+- Parameterizable `ADDR_WIDTH` and `DATA_WIDTH`
+- Clean 3-state FSM: `IDLE`, `RECEIVE`, `PROCESS`
+- Shift register for capturing 16-bit command frames (8-bit address + 8-bit data)
+- Read-back support via `data_in → spi_miso`
+- Edge detection for `spi_clk` and `spi_cs_n`  
+- Single-cycle `write_en` pulse
+
+**Analysis:**  
+- Major improvement over the paper: edge detection implemented using `spi_clk_prev` and `spi_cs_n_prev`
+- Correct FSM separation (sequential + combinational)
+- Proper SPI timing for Mode 0
+- **Domain synchronization to `clk` not formally addressed**
+
+---
+
+### Prompt 2
+**User**:  
+> Okay now explain how does your SPI work, and on what edge are you doing what. You can use a walkthrough example. Also include concepts of SPI as I forgot them long ago. Then the state machine.
+
+**LLM Response (Summary)**:  
+Detailed breakdown of SPI concepts and protocol:
+- SPI Mode 0 explanation
+- Sample `MOSI` on rising edge, drive `MISO` on falling edge
+- Example of writing 0x42 to address 0x10
+- FSM transition diagram and ASCII waveform
+
+**Analysis:**  
+- Accurate Mode 0 timing
+- Explained “sampling vs shifting” clearly
+- Great documentation aid
+- **Minor clarification needed on `write_en` cycle**
+
+---
+
+### Prompt 3
+**User**:  
+> I understood the SPI module. Now explain how the top module works — how are neuron, 2-layer network, and everything connected. Where are values generated, how are they passed and why. Explain everything.
+
+**LLM Response (Summary)**:  
+Described integration in `spiking_nn_top`:
+- `spi_interface` connected to register file
+- Parameters and weights mapped via address decoding
+- Weights reshaped from flat to 2D and passed to `spiking_nn_2layer`
+
+**Analysis:**  
+- Modular register map
+- Flat → 2D weight conversion clean and scalable
+- Full SPI-driven configurability
+- **No register address range checking**
+
+---
+
+### Technical Summary of the Final Design
+
+### `spi_interface.sv`
+- FSM: `IDLE → RECEIVE → PROCESS`
+- Shift register captures [ADDR, DATA]
+- `write_en` one-cycle pulse in PROCESS
+- `data_in` drives `spi_miso` during readback
+
+### `spiking_nn_top.sv`
+- Maps:
+  - 0x00 → THRESHOLD
+  - 0x01 → LEAK_RATE
+  - 0x02 → REF_PERIOD
+  - 0x10+ → WEIGHTS
+- Reshapes weights from 1D to 2D
+- Parameters passed to neuron network
+
+---
+
+## SPI Communication Diagram
+
+```
+               ┌──────────────────────┐
+               │     SPI Master       │
+               │  (e.g., MCU / Host)  │
+               └─────────┬────────────┘
+                         │
+         ┌───────────────▼────────────────┐
+         │         spiking_nn_top         │
+         │ ┌────────────────────────────┐ │
+         │ │      spi_interface         │ │
+         │ │                            │ │
+         │ │  SCLK   ◄────────────────┐ │ │
+         │ │  MOSI   ◄────────────────┘ │ │
+         │ │  MISO   ─────────────────► │ │
+         │ │  CS_N   ◄────────────────┐ │ │
+         │ └───────┬──────────────────┘ │
+         │         ▼                    ▼
+         │ ┌──────────────────────────────┐
+         │ │     Register File + MUX      │◄────── Internal bus
+         │ │  - THRESHOLD                 │
+         │ │  - LEAK_RATE                 │
+         │ │  - REF_PERIOD                │
+         │ │  - WEIGHTS (Flat Array)      │
+         │ └────────────┬─────────────────┘
+         │              ▼
+         │ ┌──────────────────────────────┐
+         │ │   2-Layer Spiking NN Core    │
+         │ └──────────────────────────────┘
+         └────────────────────────────────┘
+```
+
+---
+
+
+### 📎 Transcript Evidence:
+```text
+# Test Case 3: Single input spike
+# Time=7375000: Output spikes=001
+# Time=7385000: Output spikes=010
+...
+# Time=7445000: Output spikes=100
+
+# Test Case 4: Multiple input spikes
+# Time=8075000: Output spikes=111
+# Time=8205000: Output spikes=111
+```
+
+---
+
+### ✅ Analysis
+
+- The **SPI interface correctly programmed** all neuron parameters and weights before stimulus application.
+- **Neuron dynamics are clearly visible**:
+  - In Test Case 3, a single input spike causes one neuron to spike at a time.
+  - In Test Case 4, multiple simultaneous inputs trigger all output neurons.
+- **Staggered spikes** in the logs suggest proper threshold accumulation and refractory behavior.
+- **Consistent multi-cycle output spikes** (like `111` persisting across time steps) confirm sustained input effect.
+
+---
+
+### Conclusion
+
+This simulation demonstrates that the full path — from SPI-based configuration to spiking output — was functionally correct. The network responds dynamically to varied input, validating the effectiveness of LLM-assisted design for complex HDL systems.
+
+---
+
+### Reflections
+
+### What Went Well
+- SPI FSM and shift logic were cleanly scaffolded by LLM
+- Mode 0 behavior was correctly implemented after prompting
+- Flat-to-2D weights allowed scalable design
+
+### Challenges
+- Needed clarification on domain synchronization and edge timing
+- Had to manually ensure `write_en` was pulsed
+- Read path needed proper indexing for `bit_counter`
+
+### Takeaway
+The LLM worked great as a co-designer when given precise, protocol-level prompts. While not always perfect, it significantly accelerated the design process and offered better structure than the original flawed SPI in the reference paper.
