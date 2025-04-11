@@ -25,6 +25,12 @@ I'll be using this space to document weekly Codefest contributions, experiments,
     - Used LLM suggestions to structure the design flow
     - Reflected on limitations and potential improvements
 
+### Week 2
+
+- **Challenge 6–8: Logic Gates and Neural Networks**
+  - Trained a single-layer perceptron to learn the NAND gate using sigmoid activation
+  - Visualized decision boundaries to show linear separability vs failure on XOR
+  - Built a 2-layer neural network to solve XOR using backpropagation and achieved perfect classification
 
 More weeks will be added as the course progresses.
 
