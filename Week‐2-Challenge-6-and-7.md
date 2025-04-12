@@ -84,11 +84,11 @@ x2 = -(w1 / w2) * x1 - (b / w2)
 
 This line separates the input space such that [1,1] is isolated from the rest, confirming that NAND is linearly separable and can be learned by a single-layer sigmoid neuron.
 
-![image](https://github.com/user-attachments/assets/de91d399-6aaa-46df-a6c0-fd564fedaf74)
+![NAND_9999](https://github.com/user-attachments/assets/6122cc6d-d77b-4bda-bcc7-171ccf25d969)
 
 In the plot:
-- 🟢 Green points represent inputs where the output is 1
-- 🔴 The red point corresponds to input [1,1], which the neuron correctly classified as 0
+- Yellow points represent inputs where the output is 1
+- The black point corresponds to input [1,1], which the neuron correctly classified as 0
 - The blue line acts as the learned decision boundary that separates class 0 from class 1
 
 This visual confirms that the NAND gate is linearly separable and that a single neuron with sigmoid activation is sufficient to learn it.
