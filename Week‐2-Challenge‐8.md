@@ -73,6 +73,20 @@ I trained the model for **10,000 epochs** using a learning rate of 0.1. After tr
 
 This result accurately modeled the XOR logic gate.
 
+## Training Visualization
+
+To better understand how the neural network learns to separate the XOR inputs, I created an animated visualization of the **decision boundary evolution** over training.
+
+![XOR Decision Boundary Training GIF](https://github.com/user-attachments/assets/1f4dd2ff-8da0-46ac-a120-3a1a2ada7ba9)
+
+The GIF captures:
+- The curved decision boundary (in cyan) that shifts as the weights update
+- The input points, with `1`s shown in yellow and `0`s in black
+- The loss value decreasing over time, overlaid in the plot title
+
+This visualization confirms that the two-layer network starts with a random, ineffective boundary, but gradually learns to correctly separate the XOR classes as training progresses.
+
+
 ## Conclusion
 
 This experiment clearly demonstrated how adding a hidden layer with nonlinear activation allows the network to learn a non-linearly separable function like XOR. The hidden neurons learned intermediate representations that could not be captured by a single neuron, and the output neuron learned how to combine them to solve the overall problem.
