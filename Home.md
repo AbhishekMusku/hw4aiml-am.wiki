@@ -9,29 +9,9 @@ I'll be using this space to document weekly Codefest contributions, experiments,
 
 ## What You'll Find Here
 
-- Weekly Codefest summaries and notes
+- Weekly Codefest and Challenge summaries and notes
 - My LLM prompts and responses for each task
 - Code implementations for each challenge
 - Extra resources or tools I explored
 
----
 
-## Weekly Codefests
-
-### Week 1 
-
-- **Challenge 4: Spiking Neuron Array in Verilog**
-    - Explored how to design a simple spiking neuron array using Verilog
-    - Used LLM suggestions to structure the design flow
-    - Reflected on limitations and potential improvements
-
-### Week 2
-
-- **Challenge 6–8: Logic Gates and Neural Networks**
-  - Trained a single-layer perceptron to learn the NAND gate using sigmoid activation
-  - Visualized decision boundaries to show linear separability vs failure on XOR
-  - Built a 2-layer neural network to solve XOR using backpropagation and achieved perfect classification
-
-More weeks will be added as the course progresses.
-
----
