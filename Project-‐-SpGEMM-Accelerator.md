@@ -1,0 +1,99 @@
+# ECE 410/510 Project: Hardware Acceleration for AI/ML
+
+## Project Overview and Goals
+
+This project, undertaken as part of Portland State University's ECE 410/510 course (Spring 2025), focuses on the design, testing, and benchmarking of a custom co-processor chiplet designed to accelerate parts of an AI/ML algorithm. 
+
+All project-related code, documentation (PDFs), analysis outputs, and other relevant files are centralized and accessible here: [lin]
+
+## Project Progress Updates
+
+This wiki will be updated weekly to document the ongoing progress of the project, including design decisions, implementation details, encountered challenges, and benchmarking results.
+
+## Week 2: Selecting the AI/ML Algorithm
+
+The primary goal for the first week was to identify and select a suitable AI/ML workload for the hardware acceleration project, ensuring it aligns with the requirements outlined in the ECE 410/510 course materials (w2_codefest.pdf). These requirements include implementing a synthesizable hardware accelerator using HDL, applying HW/SW co-design principles, and choosing a challenging yet feasible problem.
+
+To explore potential project directions, I utilized several Large Language Models (LLMs), including Gemini, Claude, and ChatGPT. I prompted them with the core project constraints and the list of potential AI/ML application areas discussed in class.
+
+This process generated a diverse range of initial project ideas. To further evaluate these options, I requested the LLMs to elaborate on each promising idea by providing assessments of:
+
+- Algorithm Complexity & Software Bottlenecks: Understanding the computational demands and potential performance issues in a software-only implementation.
+- Hardware Task & Complexity: Defining the potential hardware accelerator's function and estimating the difficulty of its design and implementation.
+- Resource Availability: Assessing the availability of academic papers, tutorials, existing libraries (for software), and relevant hardware design examples or components (for hardware).
+
+Examples of the types of detailed suggestions received during this phase are shown in the screenshots
+
+![alt text](image.png)
+![alt text](image-1.png)
+
+After reviewing and comparing the different proposals based on their technical challenges, I selected the Recommendation System - Collaborative Filtering Engine as the target workload for this project. This area presents interesting challenges, particularly in handling sparse data structures efficiently in hardware, and offers a clear goal of accelerating core computational tasks like dot products or similarity calculations.
+
+### Project: Accelerator for Recommendation Systems (Collaborative Filtering Focus - Sparse matrix accelarator)
+Following the selection process, the chosen project focuses on developing a hardware accelerator specifically for Recommendation Systems, targeting the computationally intensive Collaborative Filtering algorithms often used within them. The primary objective is to significantly speed up recommendation generation, particularly for large-scale systems.   
+
+Current software-based recommendation systems running on general-purpose CPUs or GPUs often face limitations when dealing with the very large, sparse matrices commonly found in real-world user-item interaction data. These limitations can involve memory bandwidth bottlenecks and inefficient processing patterns.   
+
+Therefore, this project hypothesizes that a dedicated hardware accelerator can provide substantial improvements for these recommendation systems. The initial concept, aims to specifically target the sparse matrix operations (like sparse matrix multiplication) inherent in collaborative filtering algorithms, which are a core component of many recommendation engines. The next steps involve detailed software profiling (Week 3) to precisely identify the bottlenecks within the collaborative filtering code and inform the specific hardware architecture design for the accelerator. This hardware will be implemented using HDL and follow HW/SW co-design principles
+
+## Week 3: Software Baseline Analysis and Bottleneck Identification
+To establish a software performance baseline, a Python implementation of the chosen Item-Based Collaborative Filtering algorithm was needed. I utilized the Claude LLM to assist in generating this initial codebase.
+
+Several prompts were required to refine the code to meet the desired specifications, focusing on:
+- Implementing the core logic using sparse matrices (scipy.sparse) for efficiency with potentially large, sparse user-item interaction data.
+- Including key steps: calculating the item-item similarity matrix (using cosine similarity, involving sparse matrix multiplication), filtering for the top-k similar items, and generating recommendations (another sparse matrix multiplication).
+- Adding functionality to generate synthetic test data (generate_test_data) to allow for controlled experiments.
+
+The generated Python script includes the main function item_based_collaborative_filtering, which takes a user-item matrix and the parameter k (number of similar items) as input. Within this function, the computationally intensive steps, particularly the sparse matrix multiplications (normalized_item_user @ normalized_item_user_T for similarity and user_item_matrix_csr @ filtered_item_similarity for recommendations), were identified as the primary candidates for potential hardware acceleration by the MATRaptor concept.
+
+To ensure the software execution time was sufficiently long for meaningful profiling, the parameters within the generate_test_data function were adjusted. Specifically, n_users, n_items, and density were tuned (e.g., n_users=10000, n_items=20000, density=0.02 in the provided example) to create a dataset large enough to yield measurable runtimes for the different stages of the algorithm.
+
+The finalized Python code serves as the foundation for the profiling analysis detailed in the subsequent sections.
+
+The initial version of this baseline software implementation can be found here: [Link to your code file/commit]
+
+### Profiling Results and Bottleneck Analysis
+Okay, let's add the section describing your profiling results using cProfile and SnakeViz. Based on the screenshot you provided (image_53d92f.png), we can detail the findings.
+
+Profiling Results and Bottleneck Analysis
+To identify performance bottlenecks in the baseline software implementation, the Python code was profiled using the cProfile module, and the results were visualized using SnakeViz. The analysis was performed on the item_based_collaborative_filtering function using the synthetic dataset generated previously.
+
+### Detailed Line Profiling and Hardware Target Confirmation
+To gain a more granular understanding of the time spent within the item_based_collaborative_filtering function, the line_profiler tool was employed. This allows for attributing execution time to specific lines of code.
+
+![alt text](image-3.png)
+
+The line_profiler output confirmed the findings from cProfile with greater precision. The most time-consuming line within the function was definitively identified as the sparse matrix multiplication used for calculating the item-item similarity:
+
+```
+ Line   Hits         Time  Per Hit   % Time  Line Contents
+ ==============================================================
+  47        1   19793967.0 19793967.0     59.9  item_similarity = normalized_item_user @ normalized_item_user.T 
+```
+
+The analysis from Cprofile and line_profiler can be found here: [Link to your code file/commit] 
+    Cprofile and Snakeviz analysis - `snakeviz_analysis.pdf`
+    line_profiler analysis - `lprof.txt`
+
+### Decision
+Based on these comprehensive profiling results (cProfile, SnakeViz, and line_profiler) and the nature of the input data, the decision was made to focus the hardware acceleration effort specifically on designing an accelerator for sparse x sparse matrix multiplication (SpGEMM).
+
+### Hardware Architecture Selection for SpGEMM Accelerator
+With the sparse x sparse matrix multiplication (SpGEMM) identified as the critical bottleneck, the next step involved selecting a suitable hardware architecture approach for the accelerator.
+
+A literature review was conducted using Google Scholar to analyze various published hardware designs specifically targeting SpGEMM acceleration. Several different architectural approaches and techniques were identified from these papers.
+
+To aid in evaluating these potential designs against the project constraints, Deepsearch (CHATGPT) was used. The analysis focused on identifying an architecture that was:
+
+- Feasible for Implementation: Suitable for a single student to design and implement within the course timeframe.
+- Verilog Amenable: Could be reasonably described using Verilog for synthesis.
+- Time-Constrained: Achievable within the approximate 2-month project duration.
+
+Based on this analysis, which weighed the complexity, potential performance benefits, and implementation feasibility of the researched designs, the MatRaptor architecture was selected as the most promising approach to adapt for this project. Its focus on row-wise products and specific handling of sparse data appeared to offer a good starting point given the project's goals and constraints. The subsequent weeks will focus on designing and implementing a Verilog model based on the core principles of this architecture.
+
+A list of key papers and designs considered during the literature review can be found here: [Link to bibliography/notes/papers]
+
+
+
+
+
