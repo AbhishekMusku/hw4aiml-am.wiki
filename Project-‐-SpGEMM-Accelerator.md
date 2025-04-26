@@ -4,7 +4,7 @@
 
 This project, undertaken as part of Portland State University's ECE 410/510 course (Spring 2025), focuses on the design, testing, and benchmarking of a custom co-processor chiplet designed to accelerate parts of an AI/ML algorithm. 
 
-All project-related code, documentation (PDFs), analysis outputs, and other relevant files are centralized and accessible here: [lin]
+All project-related code, documentation (PDFs), analysis outputs, and other relevant files are centralized and accessible here: [SpGEMM Accelerator] (https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator)
 
 ## Project Progress Updates
 
@@ -50,7 +50,7 @@ To ensure the software execution time was sufficiently long for meaningful profi
 
 The finalized Python code serves as the foundation for the profiling analysis detailed in the subsequent sections.
 
-The initial version of this baseline software implementation can be found here: [Link to your code file/commit]
+The initial version of this baseline software implementation can be found here: [cob1.py](https://github.com/AbhishekMusku/hw4aiml-am/blob/main/SpGEMM%20Accelerator/code_progress/cob1.py)
 
 ### Profiling Results and Bottleneck Analysis
 Okay, let's add the section describing your profiling results using cProfile and SnakeViz. Based on the screenshot you provided (image_53d92f.png), we can detail the findings.
@@ -71,7 +71,7 @@ The line_profiler output confirmed the findings from cProfile with greater preci
   47        1   19793967.0 19793967.0     59.9  item_similarity = normalized_item_user @ normalized_item_user.T 
 ```
 
-The analysis from Cprofile and line_profiler can be found here: [Link to your code file/commit] 
+The analysis from Cprofile and line_profiler can be found here: [Profiling](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator/code_progress) 
     Cprofile and Snakeviz analysis - `snakeviz_analysis.pdf`
     line_profiler analysis - `lprof.txt`
 
@@ -91,7 +91,7 @@ To aid in evaluating these potential designs against the project constraints, De
 
 Based on this analysis, which weighed the complexity, potential performance benefits, and implementation feasibility of the researched designs, the MatRaptor architecture was selected as the most promising approach to adapt for this project. Its focus on row-wise products and specific handling of sparse data appeared to offer a good starting point given the project's goals and constraints. The subsequent weeks will focus on designing and implementing a Verilog model based on the core principles of this architecture.
 
-A list of key papers and designs considered during the literature review can be found here: [Link to bibliography/notes/papers]
+A list of key papers and designs considered during the literature review can be found here: [Literature Survey](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator/code_progress/literature_survey)
 
 
 
