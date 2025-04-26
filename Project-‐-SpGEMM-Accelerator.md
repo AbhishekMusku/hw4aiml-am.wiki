@@ -53,9 +53,7 @@ The finalized Python code serves as the foundation for the profiling analysis de
 The initial version of this baseline software implementation can be found here: [cob1.py](https://github.com/AbhishekMusku/hw4aiml-am/blob/main/SpGEMM%20Accelerator/code_progress/cob1.py)
 
 ### Profiling Results and Bottleneck Analysis
-Okay, let's add the section describing your profiling results using cProfile and SnakeViz. Based on the screenshot you provided (image_53d92f.png), we can detail the findings.
 
-Profiling Results and Bottleneck Analysis
 To identify performance bottlenecks in the baseline software implementation, the Python code was profiled using the cProfile module, and the results were visualized using SnakeViz. The analysis was performed on the item_based_collaborative_filtering function using the synthetic dataset generated previously.
 
 ### Detailed Line Profiling and Hardware Target Confirmation
