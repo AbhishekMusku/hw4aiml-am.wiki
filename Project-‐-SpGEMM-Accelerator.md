@@ -24,8 +24,8 @@ This process generated a diverse range of initial project ideas. To further eval
 
 Examples of the types of detailed suggestions received during this phase are shown in the screenshots
 
-![alt text](image.png)
-![alt text](image-1.png)
+![image](https://github.com/user-attachments/assets/12506d5f-d1ea-4f9d-9124-a8b62a0e05e6)
+![image](https://github.com/user-attachments/assets/14aaa5c7-a558-4819-a244-90e171a9b83a)
 
 After reviewing and comparing the different proposals based on their technical challenges, I selected the Recommendation System - Collaborative Filtering Engine as the target workload for this project. This area presents interesting challenges, particularly in handling sparse data structures efficiently in hardware, and offers a clear goal of accelerating core computational tasks like dot products or similarity calculations.
 
@@ -61,7 +61,7 @@ To identify performance bottlenecks in the baseline software implementation, the
 ### Detailed Line Profiling and Hardware Target Confirmation
 To gain a more granular understanding of the time spent within the item_based_collaborative_filtering function, the line_profiler tool was employed. This allows for attributing execution time to specific lines of code.
 
-![alt text](image-3.png)
+![image](https://github.com/user-attachments/assets/6d1f4f1a-6876-48ba-835c-6a7927711ee2)
 
 The line_profiler output confirmed the findings from cProfile with greater precision. The most time-consuming line within the function was definitively identified as the sparse matrix multiplication used for calculating the item-item similarity:
 
