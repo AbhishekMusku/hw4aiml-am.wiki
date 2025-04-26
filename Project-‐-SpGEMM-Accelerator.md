@@ -4,7 +4,7 @@
 
 This project, undertaken as part of Portland State University's ECE 410/510 course (Spring 2025), focuses on the design, testing, and benchmarking of a custom co-processor chiplet designed to accelerate parts of an AI/ML algorithm. 
 
-All project-related code, documentation (PDFs), analysis outputs, and other relevant files are centralized and accessible here: [SpGEMM Accelerator] (https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator)
+All project-related code, documentation (PDFs), analysis outputs, and other relevant files are centralized and accessible here: [SpGEMM Accelerator](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator)
 
 ## Project Progress Updates
 
@@ -72,6 +72,7 @@ The line_profiler output confirmed the findings from cProfile with greater preci
 ```
 
 The analysis from Cprofile and line_profiler can be found here: [Profiling](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator/code_progress) 
+
     Cprofile and Snakeviz analysis - `snakeviz_analysis.pdf`
     line_profiler analysis - `lprof.txt`
 
