@@ -117,7 +117,26 @@ This hybrid approach allows us to de-risk the hardware development by focusing t
 
 The Python file can be found here : [rand00.py](https://github.com/AbhishekMusku/hw4aiml-am/blob/main/SpGEMM%20Accelerator/code_progress/rand00.py)
 
+## Week 5: Verilog Queuing Logic - Development and Initial Verification
 
+Work progressed on the Verilog RTL for the MatRaptor Processing Element (PE), focusing on the initial "queuing" stage of the 'Merge Operations' (as per MatRaptor paper). This stage is designed to take partial products ($c_{ij}^{k}$, $i$, $j$) from the Python front-end, store them in queues, and maintain a sorted order by column index ($j$).
+
+**Simplification:** To reduce initial complexity, a **single set of queues** is being implemented, deviating from the dual-set queue architecture in the MatRaptor paper (Figure 5b) which aimed to pipeline merge phases.
+
+**Verification Status:**
+Initial simulations of the queuing module have revealed some issues:
+* Elements are being duplicated within queues.
+* Some input elements appear to be missing from the queues.
+
+![image](https://github.com/user-attachments/assets/4f5961f4-a596-468c-bd95-218a9bdee645)
+
+
+The initial simulation transcript, testbench, and design files related to this verification can be found here: (https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator/code_progress/imp1)
+
+**Next Steps:**
+1.  **Debug Queuing Logic:** Address the identified issues (duplicates, missing elements, sorting).
+2.  **Enhance Verification:** Implement more robust testbenches for the queuing module.
+3.  **Merging Logic:** Once queuing is stable, proceed to design the subsequent merging stage (accumulation and output).
 
 
 
