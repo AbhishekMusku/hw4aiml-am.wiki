@@ -99,7 +99,7 @@ To manage the design complexity inherent in the full MatRaptor architecture, Wee
 
 **Python Pre-processing Stage:**
 
-The initial stages of the sparse matrix multiplication, up to and including the generation of initial partial products, will be handled in Python. The current implementation for this stage is `rand00.py` (located in `spgem/code/`). This script is responsible for:
+The initial stages of the sparse matrix multiplication, up to and including the generation of initial partial products, will be handled in Python. This script is responsible for:
 1.  **Matrix A Loading (SpAL functionality):** Reading non-zero elements ($a_{ik}$) from the input sparse matrix A, along with their row ($i$) and column ($k$) indices.
 2.  **Matrix B Loading (SpBL functionality):** For each $a_{ik}$ received, fetching the corresponding non-zero elements ($b_{kj}$) from row $k$ of the input sparse matrix B (or A<sup>T</sup> in the case of `rand00.py`), along with their column ($j$) indices.
 3.  **Partial Product Generation:** Performing the element-wise multiplication $c_{ij}^{k} = a_{ik} \times b_{kj}$.
