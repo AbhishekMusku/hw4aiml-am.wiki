@@ -93,6 +93,31 @@ Based on this analysis, which weighed the complexity, potential performance bene
 A list of key papers and designs considered during the literature review can be found here: [Literature Survey](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator/code_progress/literature_survey)
 
 
+## Week 4: MatRaptor Design Simplification and HW/SW Partitioning
+
+To manage the design complexity inherent in the full MatRaptor architecture, Week 4 focused on defining a streamlined implementation strategy. We are taking a phased approach by partitioning the system into software (Python) and hardware (Verilog) components. This allows for focused development and leverages the strengths of each domain.
+
+**Python Pre-processing Stage:**
+
+The initial stages of the sparse matrix multiplication, up to and including the generation of initial partial products, will be handled in Python. The current implementation for this stage is `rand00.py` (located in `spgem/code/`). This script is responsible for:
+1.  **Matrix A Loading (SpAL functionality):** Reading non-zero elements ($a_{ik}$) from the input sparse matrix A, along with their row ($i$) and column ($k$) indices.
+2.  **Matrix B Loading (SpBL functionality):** For each $a_{ik}$ received, fetching the corresponding non-zero elements ($b_{kj}$) from row $k$ of the input sparse matrix B (or A<sup>T</sup> in the case of `rand00.py`), along with their column ($j$) indices.
+3.  **Partial Product Generation:** Performing the element-wise multiplication $c_{ij}^{k} = a_{ik} \times b_{kj}$.
+
+The Python script (`rand00.py`) then outputs a stream of these ($c_{ij}^{k}$, $i$, $j$) tuples, effectively providing the individual products that need to be accumulated for the final result.
+
+**Verilog RTL for Merge Operations:**
+
+The Verilog implementation of MatRaptor will then take these ($c_{ij}^{k}$, $i$, $j$) tuples as its primary input. Its core responsibility will be to implement the sophisticated **Merge Operations** detailed in the MatRaptor paper (see Figure 4 and Section IV-A). This includes:
+* Managing queues to sort incoming partial products based on their column index ($j$) for a given output row ($i$).
+* Accumulating partial products that correspond to the same output matrix cell $C[i,j]$.
+* Streaming out the final non-zero elements of the resulting sparse matrix C.
+
+This hybrid approach allows us to de-risk the hardware development by focusing the Verilog RTL on the parallel merge network, which is key to MatRaptor's efficiency, while utilizing Python for the data fetching and initial multiplications.
+
+The Python file can be found here : [rand00.py](https://github.com/AbhishekMusku/hw4aiml-am/blob/main/SpGEMM%20Accelerator/code_progress/rand00.py)
+
+
 
 
 
