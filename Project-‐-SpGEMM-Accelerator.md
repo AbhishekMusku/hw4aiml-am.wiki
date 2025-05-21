@@ -138,7 +138,7 @@ The initial simulation transcript, testbench, and design files related to this v
 2.  **Enhance Verification:** Implement more robust testbenches for the queuing module.
 3.  **Merging Logic:** Once queuing is stable, proceed to design the subsequent merging stage (accumulation and output).
 
-## Week ^: Verilog Queuing Logic - Modifications
+## Week 6: Verilog Queuing Logic - Modifications
 
 Modified the Queue logic to map incoming elements to queues by using the formula target_queue = in_row % NQ
 
