@@ -147,3 +147,6 @@ Modified the Queue logic to map incoming elements to queues by using the formula
 
 Verifed the Queue logic using multiple combinations of inputs and working suceessfully for different combiantions of (prod_value, in_row, in_col).
 Successfully changing the queues based on in_col values, stopping and outputting in_ready to 0 on both row_boundary and when a particular queue gets full.
+
+**Next Steps: **
+Integrate sorting of input values while queueing phase (phase 1) so that at end of phase I, we would have sorted queues and would be easy to implement merging and accumulation in phase II
