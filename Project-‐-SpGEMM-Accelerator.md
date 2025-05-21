@@ -138,5 +138,12 @@ The initial simulation transcript, testbench, and design files related to this v
 2.  **Enhance Verification:** Implement more robust testbenches for the queuing module.
 3.  **Merging Logic:** Once queuing is stable, proceed to design the subsequent merging stage (accumulation and output).
 
+## Week ^: Verilog Queuing Logic - Modifications
+
+Modified the Queue logic to map incoming elements to queues by using the formula target_queue = in_row % NQ
+
+![image](https://github.com/user-attachments/assets/c591d5e9-f9b7-4419-b1ab-914f66d19b89)
 
 
+Verifed the Queue logic using multiple combinations of inputs and working suceessfully for different combiantions of (prod_value, in_row, in_col).
+Successfully changing the queues based on in_col values, stopping and outputting in_ready to 0 on both row_boundary and when a particular queue gets full.
