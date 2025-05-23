@@ -145,8 +145,25 @@ Modified the Queue logic to map incoming elements to queues by using the formula
 ![image](https://github.com/user-attachments/assets/c591d5e9-f9b7-4419-b1ab-914f66d19b89)
 
 
-Verifed the Queue logic using multiple combinations of inputs and working suceessfully for different combiantions of (prod_value, in_row, in_col).
+Verified the Queue logic using multiple combinations of inputs and working successfully for different combinations of (prod_value, in_row, in_col).
 Successfully changing the queues based on in_col values, stopping and outputting in_ready to 0 on both row_boundary and when a particular queue gets full.
 
 **Next Steps:**
 Integrate sorting of input values while queueing phase (phase 1) so that at end of phase I, we would have sorted queues and would be easy to implement merging and accumulation in phase II
+
+
+## Week 7: Sorting Out the Sorting in Queues
+With the queuing logic from Week 6 up and running, Week 7's main goal was to tackle a key challenge: efficiently sorting the partial products c(i,j) inside their queues. Getting this sorting right—based on the column index (j) for each row (i)—is crucial for the MatRaptor's merge and accumulation stages to work smoothly and quickly.
+
+Looked at a few common ways to keep things sorted as new data comes in:
+
+Sequential traversal: Going through the queue one by one for each new item. The issue here was too many clock cycles, which would slow things down.
+
+Combinational for loops: Doing the traversal in combinational logic. This might be faster per operation, but trouble with timing during the synthesis step.
+
+Shifting the queue: Even if traversal was sorted, actually moving all the queue elements to slot a new one in the right place looked tough. For a deep queue (like 256 entries), this could cause real headaches for physical synthesis due to routing congestion.
+Looking back at the MatRaptor paper, while it's great for the big picture of merge operations and the overall queuing concept, it doesn't really spell out the specific sorting method for items within the queues during this initial phase.
+
+So, researched other academic papers. Also brainstormed with ChatGPT and Claude to explore different hardware-friendly sorting methods.
+
+This led us to a hash-based solution, which looks like a promising way forward. The hope is that this approach will help us sidestep the cycle count, timing, and synthesis problems we anticipated with the other methods.
