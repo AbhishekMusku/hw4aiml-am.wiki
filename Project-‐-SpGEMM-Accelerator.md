@@ -166,4 +166,10 @@ Looking back at the MatRaptor paper, while it's great for the big picture of mer
 
 So, researched other academic papers. Also brainstormed with ChatGPT and Claude to explore different hardware-friendly sorting methods.
 
-This led us to a hash-based solution, which looks like a promising way forward. The hope is that this approach will help us sidestep the cycle count, timing, and synthesis problems we anticipated with the other methods.
+This led to a hash-based solution, which looks like a promising way forward. The hope is that this approach will help us sidestep the cycle count, timing, and synthesis problems we anticipated with the other methods.
+
+**Next Steps:**
+
+- Get the hash-based sorting logic designed and coded in Verilog.
+- Build solid testbenches to make sure the new sorting works correctly and efficiently.
+- Start connecting the sorted queue output to the upcoming merge and accumulation logic.
