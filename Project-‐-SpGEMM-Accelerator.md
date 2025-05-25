@@ -181,8 +181,74 @@ Following the investigation in Week 7, the hash-based sorting logic for Phase 1 
 
 With the verification of Phase 1 complete, work has commenced on Phase 2, which encompasses the merge operations. This stage will collect the sorted outputs from the queues and prepare them for final output. To enhance the efficiency of this process and minimize clock cycles, a bitmap has been incorporated into the design. The bitmap serves to track valid data positions across all queues, facilitating quicker data retrieval for the merging process.
 
+**Verification of Phase 2 Output**
+To confirm the correctness of the Phase 2 merge logic, its final output was verified against a golden model developed in Python. The results from the Verilog implementation matched the Python model, confirming that this stage is working successfully.
+
+`
+Col | Expected     | SV Output    | Match
+----+--------------+--------------+------
+  0 |  7341.000000 |  7341.000000 | ✓
+  1 | 10476.000000 | 10476.000000 | ✓
+  2 |  6761.000000 |  6761.000000 | ✓
+  3 |  9429.000000 |  9429.000000 | ✓
+  6 |  1600.000000 |  1600.000000 | ✓
+  7 |  3620.000000 |  3620.000000 | ✓
+  9 |  2240.000000 |  2240.000000 | ✓
+ 10 |  3170.000000 |  3170.000000 | ✓
+ 11 |  2160.000000 |  2160.000000 | ✓
+ 13 |   704.000000 |   704.000000 | ✓
+ 15 |   609.000000 |   609.000000 | ✓
+ 16 |  2160.000000 |  2160.000000 | ✓
+ 18 |    33.000000 |    33.000000 | ✓
+ 19 |  1359.000000 |  1359.000000 | ✓
+ 20 |  1813.000000 |  1813.000000 | ✓
+ 21 |  2372.000000 |  2372.000000 | ✓
+ 22 |   362.000000 |   362.000000 | ✓
+ 23 |   500.000000 |   500.000000 | ✓
+ 25 |    43.000000 |    43.000000 | ✓
+ 29 |   367.000000 |   367.000000 | ✓
+ 30 |   230.000000 |   230.000000 | ✓
+ 31 |   840.000000 |   840.000000 | ✓
+ 33 |   920.000000 |   920.000000 | ✓
+ 34 |  1244.000000 |  1244.000000 | ✓
+ 35 |    94.000000 |    94.000000 | ✓
+ 36 |  2517.000000 |  2517.000000 | ✓
+ 37 |   819.000000 |   819.000000 | ✓
+ 38 |  1508.000000 |  1508.000000 | ✓
+ 39 |  1211.000000 |  1211.000000 | ✓
+ 41 |  1959.000000 |  1959.000000 | ✓
+ 43 |  2156.000000 |  2156.000000 | ✓
+ 45 |  1200.000000 |  1200.000000 | ✓
+ 46 |  2156.000000 |  2156.000000 | ✓
+ 49 |   448.000000 |   448.000000 | ✓
+ 51 |   764.000000 |   764.000000 | ✓
+ 53 |   588.000000 |   588.000000 | ✓
+ 54 |  2072.000000 |  2072.000000 | ✓
+ 55 |   980.000000 |   980.000000 | ✓
+ 56 |   490.000000 |   490.000000 | ✓
+ 57 |  1700.000000 |  1700.000000 | ✓
+ 59 |  1435.000000 |  1435.000000 | ✓
+ 60 |  3512.000000 |  3512.000000 | ✓
+ 62 |   494.000000 |   494.000000 | ✓
+ 63 |    60.000000 |    60.000000 | ✓
+ 65 |  1779.000000 |  1779.000000 | ✓
+ 66 |   385.000000 |   385.000000 | ✓
+ 69 |   931.000000 |   931.000000 | ✓
+ 70 |   125.000000 |   125.000000 | ✓
+ 72 |  1040.000000 |  1040.000000 | ✓
+ 74 |  1664.000000 |  1664.000000 | ✓
+ 79 |  2367.000000 |  2367.000000 | ✓
+ 81 |    64.000000 |    64.000000 | ✓
+ 85 |   928.000000 |   928.000000 | ✓
+ 86 |  2352.000000 |  2352.000000 | ✓
+ 91 |   884.000000 |   884.000000 | ✓
+ 94 |   264.000000 |   264.000000 | ✓
+ 95 |  3510.000000 |  3510.000000 | ✓
+ 98 |  1034.000000 |  1034.000000 | ✓
+ 99 |   495.000000 |   495.000000 | ✓
+----+--------------+--------------+------
+✅ PASS: All outputs match!
+'
+
 **Next Steps:**
 
-Conduct thorough verification of the implemented Phase 2 merge logic using diverse test scenarios.
-Integrate the verified Phase 1 (incorporating hash-based sorting) with the newly developed Phase 2 merge logic.
-Proceed with the design and implementation of the final accumulation and output streaming logic for the merged results.
