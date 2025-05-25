@@ -183,6 +183,7 @@ With the verification of Phase 1 complete, work has commenced on Phase 2, which 
 
 **Verification of Phase 2 Output**
 To confirm the correctness of the Phase 2 merge logic, its final output was verified against a golden model developed in Python. The results from the Verilog implementation matched the Python model, confirming that this stage is working successfully.
+
 ![image](https://github.com/user-attachments/assets/19564441-7c2a-40a6-9aae-c93532543a1b)
 
 
