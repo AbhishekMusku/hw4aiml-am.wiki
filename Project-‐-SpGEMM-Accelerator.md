@@ -173,3 +173,16 @@ This led to a hash-based solution, which looks like a promising way forward. The
 - Get the hash-based sorting logic designed and coded in Verilog.
 - Build solid testbenches to make sure the new sorting works correctly and efficiently.
 - Start connecting the sorted queue output to the upcoming merge and accumulation logic.
+
+## Week 8: Implementation of Hash-Based Sorting and Phase 2 Merge Logic
+This week focused on advancing the MatRaptor design by implementing and verifying the hash-based sorting mechanism for Phase 1 and beginning the development of the Phase 2 merge logic.
+
+Following the investigation in Week 7, the hash-based sorting logic for Phase 1 has now been fully implemented and successfully verified. This sorting method is designed to efficiently organize partial products c(i,j) within their respective queues by column index (j). This organization is a critical prerequisite for the effectiveness of the subsequent merge and accumulation stages.
+
+With the verification of Phase 1 complete, work has commenced on Phase 2, which encompasses the merge operations. This stage will collect the sorted outputs from the queues and prepare them for final output. To enhance the efficiency of this process and minimize clock cycles, a bitmap has been incorporated into the design. The bitmap serves to track valid data positions across all queues, facilitating quicker data retrieval for the merging process.
+
+**Next Steps:**
+
+Conduct thorough verification of the implemented Phase 2 merge logic using diverse test scenarios.
+Integrate the verified Phase 1 (incorporating hash-based sorting) with the newly developed Phase 2 merge logic.
+Proceed with the design and implementation of the final accumulation and output streaming logic for the merged results.
