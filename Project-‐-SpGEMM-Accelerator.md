@@ -191,3 +191,13 @@ To confirm the correctness of the Phase 2 merge logic, its final output was veri
 - Address the current limitation where the design processes input streams for only a single row at a time.
 - Modify the design to enable the continuous streamlining of multiple input rows sequentially.
 - Focus on ensuring that the transition between processing different rows occurs without halting or interrupting the data flow.
+
+
+## Week 9: Continuous Row Processing Achieved and Verified
+
+This week, the SpGEMM accelerator was successfully modified to enable continuous input row processing, eliminating stalls during row transitions. This ensures uninterrupted data flow for full matrix operations.
+
+The complete output matrix from the SystemVerilog module (out.csv) was rigorously verified against a Python golden model. This model compared the hardware's output to its own calculations, logging results to results.csv. The hardware-generated matrix perfectly matched the golden model, confirming correct computation of all non-zero elements. 
+
+![image](https://github.com/user-attachments/assets/eb3c8f97-4258-4e73-bce8-db5b3b934ae3)
+![image](https://github.com/user-attachments/assets/6e2d8a68-20ee-4719-9145-500af1562162)
