@@ -201,3 +201,8 @@ The complete output matrix from the SystemVerilog module (out.csv) was rigorousl
 
 ![image](https://github.com/user-attachments/assets/eb3c8f97-4258-4e73-bce8-db5b3b934ae3)
 ![image](https://github.com/user-attachments/assets/6e2d8a68-20ee-4719-9145-500af1562162)
+
+**Next Steps:**
+
+- Scale the design from the current single Processing Element (PE) to an 8-PE configuration to enhance parallelism.
+- Perform physical synthesis of the multi-PE design to accurately benchmark performance, power, and area (PPA).
