@@ -206,3 +206,59 @@ The complete output matrix from the SystemVerilog module (out.csv) was rigorousl
 
 - Scale the design from the current single Processing Element (PE) to an 8-PE configuration to enhance parallelism.
 - Perform physical synthesis of the multi-PE design to accurately benchmark performance, power, and area (PPA).
+
+
+## Week 10: Hardware Synthesis Completed and Performance Validated
+
+### MatRaptor Hardware Implementation
+I synthesized my design using Synopsys Design Compiler with the SAED32 28nm technology library to evaluate the hardware performance and acceleration potential of my MatRaptor sparse matrix multiplication accelerator.
+
+**Synthesis Environment:**
+
+Tool: Synopsys Design Compiler Q-2019.12-SP3
+Technology: SAED32 28nm RVT library
+Operating Conditions: Worst-case (0.95V, 125°C)
+Target Clock: 2.0ns period (500 MHz)
+
+**Design Parameters:**
+
+Number of Queues (NQ): 8
+Queue Depth: 256 entries per queue
+Processing Elements (PE): 1
+Data Width: 32-bit
+Index Width: 16-bit
+
+**Key Results:**
+
+Timing met with 0.00ns slack - design achieves exactly 500 MHz
+Critical path: 1.65ns through queue memory write operations
+26 logic levels in longest path (queue selection + data write)
+73,066 total cells synthesized successfully
+
+**Note:** Complete synthesis reports can be found here. [synthesis reports](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator/code_progress/syn/reports)
+
+### Performance Analysis
+**Maximum Operating Frequency**
+My implementation achieves 500 MHz at worst-case conditions with the configuration of 8 queues × 256 entries per queue for a single processing element. The critical path runs through the queue memory write logic, specifically the path from input column decoding to the final queue register update.
+
+Total Power: 61.1 mW (for 1 PE with 8×256 queues)
+- Dynamic Power: 47.6 mW (77.9%)
+  - Registers: 46.9 mW (90.6% of dynamic)  
+  - Combinational: 0.7 mW (9.4% of dynamic)
+- Leakage Power: 13.5 mW (22.1%)
+
+The power is dominated by register switching from the 8 queues × 256 entries = 2048 total queue storage locations, which makes sense for a sparse matrix accelerator where data storage and movement are the primary operations.
+
+**Area Utilization**
+
+- Total cell area: 260,632 units²
+- 73,066 cells total: 55,635 combinational + 17,431 sequential
+- Register-heavy design: 23.8% sequential cells
+- Queue storage dominates: 8 queues × 256 entries × 32-bit data = 65,536 storage bits
+
+![image](https://github.com/user-attachments/assets/e40054a9-90e9-423a-a110-bacbee4259b6)
+
+
+
+
+
