@@ -258,6 +258,73 @@ The power is dominated by register switching from the 8 queues × 256 entries = 
 
 ![image](https://github.com/user-attachments/assets/e40054a9-90e9-423a-a110-bacbee4259b6)
 
+## Baseline Implementation & Benchmarking
+**Implementation Details**
+This baseline implementation uses pure Python with nested for-loops operating on dense NumPy matrices (non-sparse, non-COO/CSR format). The collaborative filtering algorithm performs item-based similarity computation followed by recommendation generation.
+
+**Key Implementation Characteristics:**
+
+Dense matrix operations using standard NumPy arrays
+Triple-nested for-loops for matrix multiplication (basic_matrix_multiply())
+No sparse optimizations - all zero entries are explicitly stored and computed
+Sequential processing with no parallelization
+Baseline for future Verilog co-processor acceleration
+
+**Benchmarking Methodology**
+Performance was measured across three matrix sizes (250×250, 500×500, 750×750) representing user-item matrices of varying scale.
+Two key timing measurements:
+
+Total Collaborative Filtering Time - End-to-end algorithm execution including normalization, similarity computation, filtering, and recommendation generation
+SpGEMM Core Time - Isolated timing of the item similarity matrix multiplication: item_similarity = normalized_item_user × normalized_item_user.T
+
+**Hardware Environment:**
+
+Single-threaded CPU execution
+Dense matrix storage (float32)
+No cache optimizations or vectorization
+
+![image](https://github.com/user-attachments/assets/00936c40-407c-43f7-b58f-42740a132996)
+
+![image](https://github.com/user-attachments/assets/4edb5fcf-fea6-4b55-a978-f93b64cfaa51)
+
+
+**Results Summary**
+The SpGEMM operation for item similarity computation emerges as the primary computational bottleneck, consuming 46-55% of total execution time and exhibiting O(n³) scaling behavior. This baseline establishes clear acceleration targets for the planned Verilog co-processor implementation.
+
+## Advanced Sparse Implementation & Benchmarking
+
+**Implementation Details**
+This advanced implementation utilizes SciPy sparse matrices (CSR format) with optimized sparse linear algebra operations. The collaborative filtering algorithm leverages scipy.sparse for efficient storage and computation of sparse matrix operations.
+Key Implementation Characteristics:
+
+**Sparse CSR matrix format for memory-efficient storage**
+SciPy sparse linear algebra for optimized SpGEMM operations
+Vectorized operations replacing nested for-loops
+Memory-efficient storage (only non-zero elements stored)
+Production-ready sparse matrix libraries
+
+**Benchmarking Methodology**
+Performance was measured across three matrix sizes (250×250, 500×500, 750×750) using the same user-item matrix dimensions as the baseline implementation.
+Key Timing Measurements:
+
+Total Collaborative Filtering Time - Complete algorithm execution including similarity computation, filtering, and recommendation generation
+SpGEMM Core Time - Isolated sparse matrix multiplication: normalized_item_user @ normalized_item_user.T
+
+**Matrix Characteristics:**
+
+Input format: CSV with (user_id, item_id, rating) tuples
+Sparse CSR storage format
+100% density (fully populated matrices for comparison)
+
+![image](https://github.com/user-attachments/assets/b21ac702-2e4f-444e-9227-93044e1bf0cf)
+
+![image](https://github.com/user-attachments/assets/e34e7e3f-97b3-426b-82cf-06b6d111c4f0)
+
+
+**Results Summary**
+The sparse implementation achieves ~1000× performance improvement over the dense baseline, with execution times in milliseconds rather than seconds. SpGEMM is no longer the primary bottleneck, consuming only 0-27% of total execution time compared to 46-55% in the dense version.
+
+
 
 
 
