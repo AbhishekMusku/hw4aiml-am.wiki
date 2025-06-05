@@ -324,7 +324,49 @@ Sparse CSR storage format
 **Results Summary**
 The sparse implementation achieves ~1000× performance improvement over the dense baseline, with execution times in milliseconds rather than seconds. SpGEMM is no longer the primary bottleneck, consuming only 0-27% of total execution time compared to 46-55% in the dense version.
 
+## Hardware-Accelerated Implementation & Benchmarking
+**Implementation Details**
+This hardware-accelerated implementation utilizes a MatRaptor-inspired SpGEMM co-processor integrated into a 3-stage collaborative filtering pipeline. The design demonstrates successful hardware acceleration of the sparse matrix multiplication bottleneck identified in previous benchmarks.
 
+**Key Implementation Characteristics:**
+
+3-stage pipeline: Preprocessing → Hardware SpGEMM → Post-processing
+MatRaptor SystemVerilog core implementing row-wise product approach with queue-based merge
+500 MHz clock frequency with cycle-accurate timing measurement
+Scaled integer processing (65536 scale factor) for fixed-point hardware compatibility
+Streaming data interface via CSV files for hardware-software integration
+
+**Pipeline Architecture:**
+
+cob_part1.py: Matrix normalization and partial products generation
+MatRaptor Verilog Core: Hardware SpGEMM execution with testbench timing
+cob_part3.py: Similarity filtering and recommendation generation
+
+**Benchmarking Methodology**
+Performance was measured across three matrix sizes (250×250, 500×500, 750×750) using the same collaborative filtering algorithm as baseline implementations.
+**Comprehensive Timing Measurements:**
+
+Total Collaborative Filtering Time - Complete 3-stage pipeline execution
+Hardware SpGEMM Time - Isolated Verilog core execution with nanosecond precision
+Individual stage timing for pipeline analysis and optimization
+
+**Hardware Environment:**
+
+SystemVerilog simulation at 500 MHz (2ns clock period)
+Cycle-accurate timing measurement in testbench
+Single PE configuration for validation and timing analysis
+
+![image](https://github.com/user-attachments/assets/9df8665b-abf1-417f-b56e-e2d0b8757d90)
+
+![image](https://github.com/user-attachments/assets/7df4b594-ab39-4b27-8c99-4b225cb6a6bc)
+
+**Results Summary**
+The hardware-accelerated implementation achieves dramatic SpGEMM acceleration, completely eliminating the computational bottleneck identified in baseline benchmarks. SpGEMM execution time reduced from 46-55% to 0.18-0.25% of total collaborative filtering time.
+**Hardware SpGEMM Performance:**
+
+Execution times: 0.000148s to 0.003137s (microsecond scale)
+Clock cycles: 74,037 to 1,568,697 cycles at 500 MHz
+SpGEMM now represents <0.25% of total execution time
 
 
 
