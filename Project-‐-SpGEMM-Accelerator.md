@@ -368,6 +368,23 @@ Execution times: 0.000148s to 0.003137s (microsecond scale)
 Clock cycles: 74,037 to 1,568,697 cycles at 500 MHz
 SpGEMM now represents <0.25% of total execution time
 
+## Performance Results Summary (Excluding Communication Overhead)
+
+![image](https://github.com/user-attachments/assets/329b307a-d388-4278-82f0-2f999e7cdf47)
+
+![image](https://github.com/user-attachments/assets/c391f592-854b-46ae-9094-a8db0c1993c0)
+
+![image](https://github.com/user-attachments/assets/51b2fa06-bc08-4cdb-8484-9c024f394d64)
+
+## Speedup
+
+![image](https://github.com/user-attachments/assets/995a47bd-e9de-489e-92c2-9e9ab698df61)
+
+![image](https://github.com/user-attachments/assets/359aa357-f469-4dcc-a43a-0a449102fef4)
+
+The MatRaptor-inspired hardware co-processor not only achieved over 50,000× SpGEMM speedup compared to the original dense implementation, but also outperformed the highly optimized sparse software libraries by 3-9× in pure SpGEMM execution speed. While the advanced sparse approach proved faster overall due to minimal preprocessing overhead, the co-processor demonstrated superior computational performance for the core matrix multiplication operation itself. The hardware reduced SpGEMM to just 0.18-0.25% of total execution time and achieved 200× overall speedup vs the dense baseline, successfully transforming collaborative filtering from a compute-bound to a preprocessing-bound algorithm.
+
+**Important Note:** These results measure only core computational performance without CPU-to-co-processor communication overhead. The next design iteration will incorporate an SPI interface module to enable realistic system integration and measure actual data transfer costs, which could impact performance for smaller matrices. Nevertheless, this validates that specialized hardware acceleration can exceed even state-of-the-art software optimizations for targeted computational kernels, proving the effectiveness of co-processor designs for machine learning workloads.
 
 
 
