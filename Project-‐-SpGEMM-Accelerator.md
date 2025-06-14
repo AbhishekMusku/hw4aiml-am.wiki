@@ -472,6 +472,13 @@ The hardware-accelerated pipeline delivered the following standalone performance
 - Software Post-processing: 0.015098 seconds (7.8% of total)
 - End-to-End Verification: 100% accuracy via cocotb golden model validation
 
+### Collaborative Filtering Performance Comparison (250×250 Matrix)
 
+![image](https://github.com/user-attachments/assets/0aec6dae-81ec-4251-be97-d225ad656e7f)
+![image](https://github.com/user-attachments/assets/20c46e17-2460-4907-a853-3c671e6b5c47)
+
+
+**Key Insights:**
+ The MatRaptor co-processor achieved 68.6× speedup over the dense baseline, demonstrating significant acceleration potential. While optimized sparse libraries achieved superior overall performance, the hardware approach provides dedicated computational resources and establishes a foundation for multi-PE scaling.
 
 
