@@ -396,11 +396,11 @@ Frame Structure & Data Format:
 
 **Frame Size: 9 bytes (72 bits total)**
 
-Data Layout: [VALUE 32b][ROW 16b][COL 16b][FLAGS 8b]
+- Data Layout: [VALUE 32b][ROW 16b][COL 16b][FLAGS 8b]
 
-Transmission: MSB-first, serial bit-by-bit transfer
+- Transmission: MSB-first, serial bit-by-bit transfer
 
-Last Element Flag: Embedded in the FLAGS field for row boundary detection
+- Last Element Flag: Embedded in the FLAGS field for row boundary detection
 
 **Clock Domain Crossing:**
 
@@ -466,6 +466,30 @@ This implementation demonstrates effective hardware-software co-design, combinin
 ### MatRaptor Collaborative Filtering Pipeline Architecture
 
 ![image](https://github.com/user-attachments/assets/4ce61109-73b3-48f9-bd46-2ea91ee52c4b)
+
+## Week 11: End-to-End Pipeline Benchmarking and Performance Validation
+
+With the complete SPI interface and cocotb verification framework in place, I conducted comprehensive benchmarking of the entire collaborative filtering pipeline using a 250×250 user-item matrix to demonstrate the 
+
+### MatRaptor co-processor's performance characteristics.
+MatRaptor Co-Processor Performance Metrics
+
+The hardware-accelerated pipeline delivered the following standalone performance characteristics:
+
+**Hardware Core Performance:**
+
+- SpGEMM Execution Time: 0.126823 seconds (126.8 milliseconds)
+- Total Frames Processed: 41,719 partial product frames
+- Data Transferred: 375,471 bytes via SPI interface
+- SPI Throughput: 23.68 Mbps sustained data transfer rate
+
+**Complete Pipeline Performance:**
+
+- Total Pipeline Time: 0.192615 seconds (192.6 milliseconds)
+- Software Preprocessing: 0.050695 seconds (26.3% of total)
+- Hardware Execution: 0.126823 seconds (65.8% of total)
+- Software Post-processing: 0.015098 seconds (7.8% of total)
+- End-to-End Verification: 100% accuracy via cocotb golden model validation
 
 
 
