@@ -397,67 +397,48 @@ Frame Structure & Data Format:
 **Frame Size: 9 bytes (72 bits total)**
 
 - Data Layout: [VALUE 32b][ROW 16b][COL 16b][FLAGS 8b]
-
 - Transmission: MSB-first, serial bit-by-bit transfer
-
 - Last Element Flag: Embedded in the FLAGS field for row boundary detection
 
 **Clock Domain Crossing:**
 
-System Clock: 500 MHz (2ns period) for MatRaptor core
-
-SPI Clock: 25 MHz (40ns period) controlled by Python testbench
-
-Clock Ratio: 20:1 (500 MHz system : 25 MHz SPI)
-
-Synchronization: Toggle-based signal crossing with dual flip-flop synchronizer
-
-Edge Detection: Proper pulse generation for frame completion events
+- System Clock: 500 MHz (2ns period) for MatRaptor core
+- SPI Clock: 25 MHz (40ns period) controlled by Python testbench
+- Clock Ratio: 20:1 (500 MHz system : 25 MHz SPI)
+- Synchronization: Toggle-based signal crossing with dual flip-flop synchronizer
+- Edge Detection: Proper pulse generation for frame completion events
 
 **Key Technical Features:**
 
-Frame Capture: Automatic 72-bit shift register with completion detection
-
-Backpressure Support: Proper handshaking via in_valid/in_ready signals
-
-Data Integrity: Complete frame buffering before system clock domain transfer
-
-Robust Parsing: Automatic field extraction for value, row, column, and control flags
+- Frame Capture: Automatic 72-bit shift register with completion detection
+- Backpressure Support: Proper handshaking via in_valid/in_ready signals
+- Data Integrity: Complete frame buffering before system clock domain transfer
+- Robust Parsing: Automatic field extraction for value, row, column, and control flags
 
 ### Cocotb Verification Framework
 The SPI interface verification leveraged cocotb (Coroutine-based Cosimulation Testbench), a Python-based verification framework that enabled sophisticated hardware-software co-simulation:
 Cocotb Integration Benefits:
 
-Python-Native Testing: Direct integration with existing Python preprocessing pipeline
-
-Coroutine-Based Control: Precise timing control using async/await syntax
-
-Mixed-Language Simulation: Seamless interaction between Python test scripts and SystemVerilog hardware
-
-Real-Time Verification: End-to-end pipeline testing with actual collaborative filtering data
+- Python-Native Testing: Direct integration with existing Python preprocessing pipeline
+- Coroutine-Based Control: Precise timing control using async/await syntax
+- Mixed-Language Simulation: Seamless interaction between Python test scripts and SystemVerilog hardware
+- Real-Time Verification: End-to-end pipeline testing with actual collaborative filtering data
 
 **Testbench Architecture (test_spi.py):**
 
-Multi-Stage Pipeline Test: Complete preprocessing → hardware → post-processing verification
-
-SPI Protocol Implementation: Bit-accurate SPI transmission with proper CS/MOSI/CLK signaling
-
-Timing-Accurate Simulation: Precise clock domain relationship verification
-
-Golden Model Validation: Hardware output verification against Python reference
+- Multi-Stage Pipeline Test: Complete preprocessing → hardware → post-processing verification
+- SPI Protocol Implementation: Bit-accurate SPI transmission with proper CS/MOSI/CLK signaling
+- Timing-Accurate Simulation: Precise clock domain relationship verification
+- Golden Model Validation: Hardware output verification against Python reference
 
 **Integration Statistics**
 The SPI interface successfully enabled end-to-end pipeline operation with the following characteristics:
 
-Frame Transmission Rate: 25 MHz SPI clock (2.88 μs per 72-bit frame)
-
-Throughput: ~347,000 frames per second theoretical maximum
-
-Zero Data Loss: All partial products correctly transmitted and verified via cocotb
-
-Synchronization Overhead: ~2-3 system clock cycles per frame for clock domain crossing
-
-Pipeline Efficiency: Seamless integration between 3-stage collaborative filtering pipeline
+- Frame Transmission Rate: 25 MHz SPI clock (2.88 μs per 72-bit frame)
+- Throughput: ~347,000 frames per second theoretical maximum
+- Zero Data Loss: All partial products correctly transmitted and verified via cocotb
+- Synchronization Overhead: ~2-3 system clock cycles per frame for clock domain crossing
+- Pipeline Efficiency: Seamless integration between 3-stage collaborative filtering pipeline
 
 Verification Coverage: 100% functional verification through cocotb test suite
 
