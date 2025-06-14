@@ -463,5 +463,10 @@ Verification Coverage: 100% functional verification through cocotb test suite
 
 This implementation demonstrates effective hardware-software co-design, combining the power of cocotb's Python-based verification environment with custom SPI communication protocols. The framework allowed for rapid iteration and debugging while maintaining the precision needed for cycle-accurate hardware validation.
 
+### MatRaptor Collaborative Filtering Pipeline Architecture
+
+![image](https://github.com/user-attachments/assets/4ce61109-73b3-48f9-bd46-2ea91ee52c4b)
+
+
 
 
