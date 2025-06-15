@@ -4,7 +4,7 @@
 
 This project, undertaken as part of Portland State University's ECE 410/510 course (Spring 2025), focuses on the design, testing, and benchmarking of a custom co-processor chiplet designed to accelerate parts of an AI/ML algorithm. 
 
-All project-related code, documentation (PDFs), analysis outputs, and other relevant files are centralized and accessible here: [SpGEMM Accelerator](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator)
+All project-related code, documentation (PDFs), analysis outputs, and other relevant files are centralized and accessible here: [SpGEMM Accelerator](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM_Accelerator)
 
 ## Project Progress Updates
 
