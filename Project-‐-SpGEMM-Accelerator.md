@@ -50,7 +50,7 @@ To ensure the software execution time was sufficiently long for meaningful profi
 
 The finalized Python code serves as the foundation for the profiling analysis detailed in the subsequent sections.
 
-The initial version of this baseline software implementation can be found here: [cob1.py](https://github.com/AbhishekMusku/hw4aiml-am/blob/main/SpGEMM%20Accelerator/code_progress/cob1.py)
+The initial version of this baseline software implementation can be found here: [cob_baseline.py](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM_Accelerator/05_initial_profiling)
 
 ### Profiling Results and Bottleneck Analysis
 
@@ -69,7 +69,7 @@ The line_profiler output confirmed the findings from cProfile with greater preci
   47        1   19793967.0 19793967.0     59.9  item_similarity = normalized_item_user @ normalized_item_user.T 
 ```
 
-The analysis from Cprofile and line_profiler can be found here: [Profiling](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator/code_progress) 
+The analysis from Cprofile and line_profiler can be found here: [Profiling](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM_Accelerator/05_initial_profiling) 
 
     Cprofile and Snakeviz analysis - `snakeviz_analysis.pdf`
     line_profiler analysis - `lprof.txt`
@@ -90,7 +90,7 @@ To aid in evaluating these potential designs against the project constraints, De
 
 Based on this analysis, which weighed the complexity, potential performance benefits, and implementation feasibility of the researched designs, the MatRaptor architecture was selected as the most promising approach to adapt for this project. Its focus on row-wise products and specific handling of sparse data appeared to offer a good starting point given the project's goals and constraints. The subsequent weeks will focus on designing and implementing a Verilog model based on the core principles of this architecture.
 
-A list of key papers and designs considered during the literature review can be found here: [Literature Survey](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator/code_progress/literature_survey)
+A list of key papers and designs considered during the literature review can be found here: [Literature Survey](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM_Accelerator/06_literature_survey)
 
 
 ## Week 4: MatRaptor Design Simplification and HW/SW Partitioning
@@ -115,7 +115,7 @@ The Verilog implementation of MatRaptor will then take these ($c_{ij}^{k}$, $i$,
 
 This hybrid approach allows us to de-risk the hardware development by focusing the Verilog RTL on the parallel merge network, which is key to MatRaptor's efficiency, while utilizing Python for the data fetching and initial multiplications.
 
-The Python file can be found here : [rand00.py](https://github.com/AbhishekMusku/hw4aiml-am/blob/main/SpGEMM%20Accelerator/code_progress/rand00.py)
+The Python file can be found here : [rand00.py](https://github.com/AbhishekMusku/hw4aiml-am/blob/main/SpGEMM_Accelerator/rand00.py)
 
 ## Week 5: Verilog Queuing Logic - Development and Initial Verification
 
@@ -235,7 +235,7 @@ Critical path: 1.65ns through queue memory write operations
 26 logic levels in longest path (queue selection + data write)
 73,066 total cells synthesized successfully
 
-**Note:** Complete synthesis reports can be found here. [synthesis reports](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM%20Accelerator/code_progress/syn/reports)
+**Note:** Complete synthesis reports can be found here. [synthesis reports](https://github.com/AbhishekMusku/hw4aiml-am/tree/main/SpGEMM_Accelerator/04_synthesis/reports)
 
 ### Performance Analysis
 **Maximum Operating Frequency**
